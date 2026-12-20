@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exhibit.schema.json",
+  "title": "Exhibit",
+  "description": "One stored record: data/exhibits/<id>/exhibit.json.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "record_date",
+    "people",
+    "citation",
+    "transcription",
+    "images"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "<year>-<person>-<record>. Equal to the folder name."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record_date": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Prefer YYYY, YYYY-MM or YYYY-MM-DD. Use plain text for an uncertain date, for example '1921 Q2', '1890–1895' or 'Undated'."
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Names as the record gives them."
+    },
+    "citation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transcription": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "source_urls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "status": {
+      "enum": [
+        "proven",
+        "probable",
+        "possible",
+        "unresolved",
+        "disproven"
+      ]
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "image_sha256s": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
+  }
+}

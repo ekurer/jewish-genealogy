@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "person.schema.json",
+  "title": "People",
+  "description": "people.json: an object keyed by person ID.",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/person"
+  },
+  "$defs": {
+    "level": {
+      "enum": [
+        "proven",
+        "probable",
+        "possible",
+        "unresolved",
+        "disproven"
+      ]
+    },
+    "person": {
+      "type": "object",
+      "required": [
+        "name",
+        "line",
+        "documents"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "line": {
+          "type": "string",
+          "description": "A key of collection.json lines."
+        },
+        "maiden": {
+          "type": "string"
+        },
+        "treeName": {
+          "type": "string",
+          "description": "Short name for tree cards."
+        },
+        "dates": {
+          "type": "string",
+          "description": "Display text, for example 'Died 1949'."
+        },
+        "years": {
+          "type": "string"
+        },
+        "nameLevel": {
+          "$ref": "#/$defs/level"
+        },
+        "maidenLevel": {
+          "$ref": "#/$defs/level"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "level": {
+                "$ref": "#/$defs/level"
+              }
+            }
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exhibit IDs, or keys of supplement.json for items that are not archive records (for example portraits)."
+        },
+        "documentLevels": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/level"
+          },
+          "description": "Exhibit ID to link level, when weaker than the exhibit status."
+        },
+        "family": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "person"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "father",
+                  "mother",
+                  "spouse",
+                  "child",
+                  "sibling",
+                  "fatherInLaw",
+                  "sonInLaw",
+                  "nephew"
+                ]
+              },
+              "person": {
+                "type": "string"
+              },
+              "level": {
+                "$ref": "#/$defs/level"
+              }
+            }
+          }
+        },
+        "featured": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

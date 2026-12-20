@@ -1,0 +1,10 @@
+# Family data never goes in this repository.
+data/
+research/
+collection.json
+people.json
+.env
+.venv/
+__pycache__/
+.DS_Store
+build/

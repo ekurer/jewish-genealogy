@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collection.schema.json",
+  "title": "Collection",
+  "description": "collection.json: the family lines and the people at the root of the tree.",
+  "type": "object",
+  "required": ["lines", "roots"],
+  "properties": {
+    "lines": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {"name": {"type": "string"}}
+      },
+      "description": "Line ID to display name, in display order."
+    },
+    "roots": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1,
+      "maxItems": 2,
+      "description": "Person IDs at the root of the tree, usually a couple."
+    },
+    "siblingOrder": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"type": "string"}},
+      "description": "Source exhibit ID to person IDs in birth order."
+    }
+  }
+}
