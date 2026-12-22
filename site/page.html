@@ -1,0 +1,40 @@
+<!doctype html>
+<html data-theme="light" lang="$lang" dir="$dir">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="no-referrer">
+  <title>$title</title>
+  <script>
+    try {
+      const mode = new URLSearchParams(location.search).get("theme") || localStorage.getItem("classic-archive-theme");
+      if (mode === "dark") document.documentElement.dataset.theme = mode;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="${base}style.css">
+  <script src="${base}viewer.js" defer></script>
+  <script src="${base}catalogue.js" defer></script>
+  <script src="${base}switch.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">$skip</a>
+  <header class="mast"><nav class="wrap"><div class="nav-end"><a href="index.html">$families</a>
+    <a href="documents.html">$documents</a>
+    $memorial</div>
+    $switch<button id="theme" type="button" class="theme"><span aria-hidden="true">☼</span><span class="theme-name"></span></button>
+  </nav></header>
+  <main class="wrap" id="main">$content</main>
+  <dialog id="viewer" aria-labelledby="record-title">
+    <div class="dialog-wrap">
+      <button id="dismiss" class="icon" aria-label="$close" title="$close" autofocus>×</button>
+      <div class="dialog-grid"><section class="view-panel">
+      <div class="stage" tabindex="0"></div><div class="tools"></div></section>
+      <div class="metadata"><section class="details-panel"><h2 id="record-title" aria-live="polite"></h2>
+      <div class="record-body"></div>$switch</section><nav class="record-nav"></nav></div></div>
+    </div>
+  </dialog>
+  <script type="application/json" id="strings">$strings</script>
+  <script type="application/json" id="records">$payload</script>
+</body>
+</html>

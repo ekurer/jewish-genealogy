@@ -1,0 +1,13 @@
+{
+  "lines": {
+    "brook": {
+      "name": "Brook"
+    },
+    "pine": {
+      "name": "Pine"
+    }
+  },
+  "roots": [
+    "noa"
+  ]
+}

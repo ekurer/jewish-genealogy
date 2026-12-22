@@ -1,0 +1,26 @@
+{
+  "locations": {
+    "York": {
+      "lon": -1.08,
+      "lat": 53.96
+    },
+    "Paris": {
+      "lon": 2.35,
+      "lat": 48.86
+    }
+  },
+  "journeys": {
+    "noa": [
+      {
+        "year": "1927",
+        "place": "York",
+        "document": "1927-birth"
+      },
+      {
+        "year": "1948",
+        "place": "Paris",
+        "document": "1948-letter"
+      }
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "noa": {
+    "name": "Noa Brook",
+    "line": "brook",
+    "dates": "1927–2011",
+    "family": [
+      {
+        "role": "father",
+        "person": "ben"
+      },
+      {
+        "role": "mother",
+        "person": "lila"
+      }
+    ],
+    "documents": [
+      "1927-birth",
+      "1948-letter"
+    ],
+    "aliases": [
+      {
+        "name": "Noa Brooks",
+        "level": "possible"
+      }
+    ]
+  },
+  "ben": {
+    "name": "Ben Brook",
+    "line": "brook",
+    "dates": "1898–1970",
+    "family": [
+      {
+        "role": "father",
+        "person": "ezra"
+      },
+      {
+        "role": "mother",
+        "person": "mina"
+      },
+      {
+        "role": "spouse",
+        "person": "lila"
+      }
+    ],
+    "documents": [
+      "1927-birth",
+      "1919-postcard"
+    ]
+  },
+  "lila": {
+    "name": "Lila Pine",
+    "line": "pine",
+    "dates": "1900–1981",
+    "family": [
+      {
+        "role": "father",
+        "person": "eli"
+      },
+      {
+        "role": "mother",
+        "person": "dina"
+      }
+    ],
+    "documents": [
+      "1927-birth",
+      "1948-letter",
+      "1900-birth"
+    ]
+  },
+  "ezra": {
+    "name": "Ezra Brook",
+    "line": "brook",
+    "dates": "1869–1934",
+    "family": [],
+    "documents": [
+      "1919-postcard"
+    ]
+  },
+  "mina": {
+    "name": "Mina Reed",
+    "line": "brook",
+    "dates": "1871–1940",
+    "family": [],
+    "documents": [
+      "1919-postcard"
+    ]
+  },
+  "eli": {
+    "name": "Eli Pine",
+    "line": "pine",
+    "dates": "1874–1938",
+    "family": [],
+    "documents": [
+      "1900-birth"
+    ]
+  },
+  "dina": {
+    "name": "Dina Bell",
+    "line": "pine",
+    "dates": "1875–1937",
+    "family": [],
+    "documents": [
+      "1900-birth"
+    ]
+  }
+}

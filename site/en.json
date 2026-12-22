@@ -1,0 +1,254 @@
+{
+  "lang": "en",
+  "dir": "ltr",
+  "families": "Ancestors",
+  "family": "{name} family line",
+  "browse": "Explore the family lines",
+  "openRecord": "Open document",
+  "more": "Browse all {count} people",
+  "documents": "Documents",
+  "remembrance": "In remembrance",
+  "memorialTitle": "In memory of our family members who perished in the Holocaust",
+  "memorialLink": "Holocaust remembrance",
+  "memorialTree": "Family tree",
+  "featured": "Selected documents",
+  "transcript": "Transcription",
+  "translation": "English translation",
+  "translatedFrom": "Translated from {language}",
+  "translatedExcerpts": "Selected passages translated from {language}",
+  "citation": "Sources",
+  "date": "Record date",
+  "undated": "Date unknown",
+  "close": "Close",
+  "pages": "Views of this exhibit",
+  "retry": "Retry image",
+  "zoom": "Zoom in",
+  "fit": "Fit image",
+  "page": "View {n} of {total}",
+  "pdf": "Open PDF",
+  "noImage": "Catalogue entry",
+  "themeDark": "Dark mode",
+  "themeLight": "Light mode",
+  "themeAction": "Switch to {mode}",
+  "probable": "Likely",
+  "possible": "Possible match",
+  "unresolved": "Unresolved",
+  "disproven": "Disproven",
+  "surnameConfidence": "{level} surname",
+  "marriedName": "Married name {name}",
+  "birthName": "née {name}",
+  "skip": "Skip to content",
+  "personCount": "{n} people",
+  "record": "Record",
+  "months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
+  "dateFormat": "{day} {month} {year}",
+  "timeline": "All documents",
+  "personal": "Personal documents",
+  "related": "Related family documents",
+  "linkedProfiles": "Family",
+  "moreProfiles": "+{n} more",
+  "places": "Places",
+  "itinerary": "Dates and sources",
+  "map": "Map of recorded places",
+  "relatives": "Family",
+  "father": "Father",
+  "mother": "Mother",
+  "child": "Child",
+  "spouse": "Spouse",
+  "previousRecord": "Previous document",
+  "nextRecord": "Next document",
+  "documentPosition": "Document {n} of {total}",
+  "previous": "Previous",
+  "following": "Next",
+  "types": {
+    "catalogue": "Catalogue entry",
+    "census": "Census",
+    "passenger": "Passenger list",
+    "notice": "Notice",
+    "grave": "Grave",
+    "register": "Register",
+    "letter": "Letter",
+    "index": "Index",
+    "directory": "Directory",
+    "citizenship": "Citizenship",
+    "military": "Military record",
+    "migration": "Migration record",
+    "tribunal": "Tribunal card",
+    "transport": "Transport card",
+    "memorial": "Memorial",
+    "biography": "Biography",
+    "testimony": "Testimony",
+    "probate": "Probate",
+    "account": "Family account",
+    "guide": "Guide",
+    "photo": "Photograph",
+    "article": "Article",
+    "report": "Report",
+    "list": "List"
+  },
+  "fatherInLaw": "Father-in-law",
+  "sonInLaw": "Son-in-law",
+  "children": "Children",
+  "aliases": "Also recorded as",
+  "sibling": "Sibling",
+  "nephew": "Nephew",
+  "generations": [
+    "Family",
+    "Parents",
+    "Grandparents",
+    "Great-grandparents",
+    "2× great-grandparents",
+    "3× great-grandparents"
+  ],
+  "allLines": "All lines",
+  "lineFilter": "Family lines",
+  "toggleLine": "Hold Command or Ctrl and click to add or remove a family line",
+  "directory": "Family directory",
+  "parents": "Parents",
+  "siblings": "Siblings",
+  "residenceCountries": {
+    "israel": {
+      "name": "Israel",
+      "flag": "israel"
+    },
+    "uk": {
+      "name": "United Kingdom",
+      "flag": "uk"
+    },
+    "austria": {
+      "name": "Austria (interwar republic and federal state)",
+      "shortName": "Austria",
+      "flag": "austria"
+    },
+    "austrian-empire": {
+      "name": "Austrian Empire",
+      "flag": "habsburg"
+    },
+    "austria-hungary-at": {
+      "name": "Austria-Hungary (Austrian half)",
+      "flag": "habsburg"
+    },
+    "austria-hungary-hu": {
+      "name": "Austria-Hungary (Kingdom of Hungary)",
+      "flag": "hungary"
+    },
+    "mandate": {
+      "name": "Mandatory Palestine (British administration)",
+      "shortName": "Mandatory Palestine",
+      "flag": "uk"
+    },
+    "russia-1858": {
+      "name": "Russian Empire",
+      "flag": "russia-1858"
+    },
+    "russia-1883": {
+      "name": "Russian Empire",
+      "flag": "russia-1883"
+    },
+    "russia": {
+      "name": "Russian Empire",
+      "abbreviation": "RU"
+    },
+    "us45": {
+      "name": "United States",
+      "flag": "us45"
+    },
+    "us48": {
+      "name": "United States",
+      "flag": "us48"
+    },
+    "us50": {
+      "name": "United States",
+      "flag": "us50"
+    },
+    "us": {
+      "name": "United States",
+      "flag": "us50"
+    },
+    "german-empire": {
+      "name": "German Empire",
+      "flag": "german-empire"
+    },
+    "north-german": {
+      "name": "North German Confederation (Kingdom of Prussia)",
+      "flag": "german-empire"
+    },
+    "weimar": {
+      "name": "Germany (Weimar Republic)",
+      "flag": "weimar"
+    },
+    "germany-nazi": {
+      "name": "Nazi Germany",
+      "flag": "germany-nazi"
+    },
+    "baden": {
+      "name": "Grand Duchy of Baden (arms)",
+      "shortName": "Grand Duchy of Baden",
+      "flag": "baden"
+    },
+    "hesse": {
+      "name": "Grand Duchy of Hesse",
+      "flag": "hesse"
+    },
+    "bavaria": {
+      "name": "Kingdom of Bavaria",
+      "flag": "bavaria"
+    },
+    "switzerland": {
+      "name": "Switzerland",
+      "flag": "switzerland"
+    },
+    "uruguay": {
+      "name": "Uruguay",
+      "flag": "uruguay"
+    },
+    "france": {
+      "name": "France",
+      "flag": "france"
+    },
+    "australia": {
+      "name": "Australia",
+      "flag": "australia"
+    },
+    "poland": {
+      "name": "Second Polish Republic",
+      "flag": "poland"
+    }
+  },
+  "residenceGuide": "Residence history",
+  "papersPhotos": "Papers and photographs",
+  "sourceText": "Source and full text",
+  "probably": "Probably",
+  "possibly": "Possibly",
+  "bornIn": "Birthplace",
+  "diedIn": "Place of death",
+  "marriage": "Marriage",
+  "audio": "Audio",
+  "couple": "Couple",
+  "profile": "Profile",
+  "siblingsOf": "Siblings of {name}",
+  "partners": "Spouses",
+  "find": "Find a person",
+  "jump": "Jump to",
+  "search": "Search names, places or text",
+  "allTypes": "All types",
+  "allDecades": "All decades",
+  "photos": "Photographs",
+  "reset": "Reset",
+  "viewPhoto": "View full photograph",
+  "proven": "Proven",
+  "empty": "No records to show"
+}
