@@ -31,7 +31,22 @@ Normative references:
    - relationships;
    - existing sources, repositories, notes, media, and external IDs;
    - living or possibly living people.
-5. Run a baseline validator appropriate to the declared GEDCOM version. Preserve pre-existing errors separately from new errors.
+5. List the sources the tree already cites. Use `python3 scripts/gedcom_check.py FILE.ged --list-sources @I12@` for one person with their families, or leave out the ID for the whole tree. Open the promising ones before you search for new records. The output can name living people, so keep it private.
+6. Run a baseline validator appropriate to the declared GEDCOM version. Preserve pre-existing errors separately from new errors.
+
+Check `chronology_warnings` in the JSON output of `gedcom_check.py`. Review any baptism, christening, death or burial before birth. Check for burial before death. Compare Gregorian dates even with a `TIME` field. Leave overlapping intervals, repeated events, qualified dates and other calendars for manual review. A warning calls for source review. It does not authorize an edit or change the exit code.
+
+Check `parse_problems` before you use counts or compare relationships. Exit code 1 includes unreadable lines, skipped levels and malformed direct family pointers. Exit code 2 covers invalid arguments and file access errors. Check for repeated children and competing spouse links within one family. Cite a will (`WILL`) and probate (`PROB`) separately from the death.
+
+Check `diff.skipped` for parse errors or duplicate IDs in either file. Correct the input before you compare changes. Review `format_warnings` for impossible Gregorian dates. Check the source before you correct a date.
+
+Use the file's declared version. [GEDCOM 5.5.1](https://gedcom.io/specifications/ged551.pdf#page=24) requires IDs on individual and family records. [GEDCOM 7](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html) permits an unreferenced record without an ID. Review the line hint before you compare links. A bare `SOUR @VOID@` gives no citation. Inspect any accompanying `PAGE` description for source details.
+
+Set `--privacy-years` to a positive number (default 100). Check competing birth dates, both ends of a range and any open `AFT` or `FROM` dates. Preserve qualifiers such as `ABT`. Review christening (`CHR`) and baptism (`BAPM`) dates as separate events.
+
+Keep a birth at the privacy cutoff under review through its last possible day. Check recent births with `DEAT N`, conflicting `DEAT Y` and `DEAT N`, or bare death or burial tags. Use `deceased` in the person register only with evidence. Check the record before you share details about anyone who might be alive.
+
+Use the source line to locate people without IDs. Check duplicate source IDs before you trust a citation. Resolve opposing grades on a parent or spouse link before export.
 
 ## Phase 2: Define a bounded research question
 
@@ -156,6 +171,12 @@ Produce a human-reviewable proposal first:
 Unless the user explicitly authorizes automatic application, stop at the proposal for relationship changes, merges, and deletions.
 
 When applying:
+- **find before create:** search the tree for an existing `REPO`, `SOUR`, place form, and person before adding one; show possible person matches to the user instead of creating a second record;
+- **enter in dependency order:** repository, then source, then citation, then event, then the people in it with their roles, then the family link the event evidences;
+- **keep the link type:** mark adoptive, foster, and step ties on the child's family link (`PEDI` under `FAMC`) so an importer does not read them as birth ties;
+- **keep witnesses, godparents, and sureties as data** (`ASSO` with `RELA` in 5.5.1, `ASSO` with `ROLE` in 7.0) when the target program preserves them, with the same names in `NOTE` as a fallback; these associates feed later identity work;
+- **keep date qualifiers honest:** `ABT` for a date the record gives loosely, `EST` for your own estimate, `CAL` for a date computed from another value such as an age, `BEF`/`AFT`/`BET … AND …` for bounds; never write a computed year as an exact date;
+- **a tree in a live system** (FamilySearch, Gramps Web, or another program reached through a connected tool) follows the same gates: back up or export first, find before create, read back after each write;
 - add or reuse a `SOUR` record with repository and bibliographic details;
 - attach a source citation to the exact event/name/relationship;
 - preserve literal page/act/image locator in the citation (`PAGE`); for unpaginated or oral sources, record the real locator rather than inventing page numbers;
@@ -183,6 +204,8 @@ After mutation:
 7. verify every new assertion has a citation;
 8. confirm living-person redaction policy;
 9. generate a semantic diff and research log entry.
+
+If the user imports the file into an online tree, check the site after the import. Look for duplicate people, old profiles that stay public, and match decisions that the import reset. Report them and let the user delete.
 
 Deliver:
 - original path and enriched path;

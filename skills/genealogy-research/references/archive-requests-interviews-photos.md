@@ -50,6 +50,8 @@ Run interview preparation in parallel with documentary research—do not block a
 6. **Prioritize & respect boundaries:** Put the highest-value questions first for phone calls; verify what the person has already answered before sending follow-ups; respect any refusal to discuss sensitive topics; document consent and sharing rules before quoting living informants.
 7. **Log as an artifact:** Record date, informant (redacted in shared outputs), question context, literal phrasing, and contradictions with documents—never erase an earlier oral statement when a later correction arrives.
 
+8. **Keep one list of open questions.** Update it after each record and reply. Put first the questions that separate two candidates or unblock a search. Remove answered ones and keep the unanswered part of a partial reply. Do not ask again only because a document has yet to confirm the answer. Keep your hypotheses out of the relative's copy.
+
 ## 3. Historical Photograph Research, Identification, and Dating
 
 Search for photographs **during the main research pass**, not as an afterthought.
@@ -64,6 +66,7 @@ Search for photographs **during the main research pass**, not as an afterthought
 7. **Public auctions & historical postcards:** Search public lots by surname, town, and photo studio. Evaluate inscriptions on the artifact separately from the seller's listing description; never message sellers or bid without explicit user authorization.
 
 ### Identification rules
+- **Visible detail, caption and inference.** Locate the detail in the image. Quote the caption with its position and author if known. Attribute any family recollection separately. For example, a studio stamp at lower right reads “Lima”. A relative wrote “Aunt Rosa” on the back. Use Lima as a search lead until other records confirm Rosa’s identity and residence.
 - **Provenance & caption only:** Ground identification in documentary captions, reverse inscriptions, archival descriptions, or dated informant testimony (recording *how* the informant knew the person—personal acquaintance vs. caption vs. resemblance).
 - **No facial recognition or living-person reverse search:** Never run facial-recognition tools or reverse-image searches on photographs of living people. Visual "looks like" resemblance is **never** proof of identity or kinship.
 - **Group photos:** Record exact row/position and who supplied the caption (*"per family caption, 2nd from left, front row"*).
@@ -78,6 +81,8 @@ Always state photo dates as hypotheses with explicit evidence:
 - **Messaging-export date trap:** Dates in filenames or chat exports (e.g., Telegram/WhatsApp exports) reflect **forwarding, upload, or export time**, not when the historical photograph was taken! Store file/message dates separately from historical photo dating.
 
 ### Storage, rights, and privacy
+- **Crops and retouched images.** Cite the version you inspected. Trace each edit back through the scan to the print when possible. Give the maker, date, holder and locator for each known version. Mark missing links. Count the copies as one `independence_group` for shared details. Check altered details against an earlier version before you use them as evidence.
+  - Suppose a cousin cropped a scan in 2020 and added a name. You do not know who made the scan or who holds the print. Attribute the label to the cousin.
 - Download at maximum lawfully offered resolution; save into `sources/photos/` (or `photos/`) with descriptive filenames, compute SHA-256, and maintain a `photos/README.md` inventory (template in [vault-templates.md](vault-templates.md)).
 - Never upload family photos to third-party AI upscalers, colorizers, or face-matchers without explicit user consent.
 - Online availability does **not** equal permission to republish—verify source rights before embedding third-party images in shareable reports.

@@ -1,6 +1,6 @@
 # Former USSR, USSR, and Russian Empire Genealogy Guide
 
-Reviewed: 2026-11-26. Deep regional companion to [databases-by-region.md](databases-by-region.md), [local-databases-by-country.md](local-databases-by-country.md), and [source-access-catalog.md](source-access-catalog.md).
+Reviewed: 2026-11-26. See also [worldwide sources](worldwide-sources.md), [Nordic and Baltic](nordic-baltic-sources.md) and [source access](source-access-catalog.md).
 
 Covers all 15 former Soviet republics (Russia, Ukraine, Belarus, Moldova, Estonia, Latvia, Lithuania, Georgia, Armenia, Azerbaijan, Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan, Uzbekistan) plus borderland regimes (Habsburg Galicia & Bukovina, Interwar Poland & Romania, wartime German forced-labor routes). Always verify current archive holdings, URLs, and access rules before relying on an entry.
 
@@ -14,7 +14,7 @@ Modern national borders rarely match where a historical record was created or st
 - **Metric books** (*метрические книги*): parish/congregation vital registers (births/baptisms, marriages, deaths/burials), often in **two copies** (parish + consistory/deanery copy—when one is lost, check the other!).
 - **Confessional lists** (*исповедные ведомости / росписи*): annual parish household censuses with ages and relationships.
 - **Pre-marital examinations** (*брачные обыски / examen sponsorum*): separate series checking impediments to marriage; rich in parents, ages, and living/deceased status.
-- **Revision lists** (*ревизские сказки*, 1719–1858, revisions I–X) plus **supplementary revisions** (*дополнительные ревизские сказки*) and estate-transfer files (*дела о причислении/перечислении*).
+- **Revision lists** (*ревизские сказки*, 1719–1858, revisions I–X) plus **supplementary revisions** (*дополнительные ревизские сказки*) and estate-transfer files (*дела о причислении/перечислении*). Revisions I, II, and VI list males only; books are arranged by owner or estate, not by village. Term glossary: [dating-estimation-and-kin-terms.md](dating-estimation-and-kin-terms.md#6-russian-kinship-estate-and-place-terms-in-records).
 - **Land & serfdom records:** Statutory charters (*уставные грамоты*) and redemption files (*выкупные дела*) after 1861; in Galicia/Bukovina, Josephinian (1785–1789) and Franciscan (1819–1820) land cadastres (*фасции*).
 - **Censuses & lists:** 1897 First All-Russian Census (survival varies dramatically by province—check preservation catalogs like [metrics.tilda.ws](https://metrics.tilda.ws/) and Altai State University's 1897 census inventory; also RGIA f. 1290 op. 11 for district summaries); **1917 All-Russian Agricultural Census** (household cards often preserve migration origins); **family lists** (*посемейные списки*, from 1870s, kept by estate/urban administrations like *мещанские управы*—remember legal ascription *слобода/город приписки* can differ from actual residence!).
 - **Directories, clergy, officials, & press:** *Памятные книжки*, *Адрес-календари*, *Весь Петербург / Вся Москва* city directories; civil-service records (*формулярные списки*, often listing spouses and children by mid-19th c.); clergy service rolls (*клировые ведомости*) & diocesan gazettes (*Епархиальные ведомости*); *Сенатские объявления* (inheritance/property notices—quarterly indexes cite announcement numbers, not pages); provincial gazettes (*Губернские ведомости*, including lost-passport notices).
@@ -71,7 +71,7 @@ Modern national borders rarely match where a historical record was created or st
 ## 3. Ukraine, Belarus, and Moldova (Bessarabia & Transnistria)
 
 ### Ukraine
-- **Archival routing:** [State Archival Service of Ukraine](https://archives.gov.ua/en/), [Archium Inter-Archive Portal](https://searcharchives.net.ua/archives/) (searches fonds, inventories, and digitized files across participating Ukrainian archives), [Duck Inspector](https://inspector.duckarchive.com/) (maps Ukrainian archive call numbers *фонд/опись/дело* to FamilySearch DGS film numbers), and [Ukrainian Metric-Book Union Catalog](https://genealogia.com.ua/).
+- **Archival routing:** [State Archival Service of Ukraine](https://archives.gov.ua/en/), [Archium Inter-Archive Portal](https://searcharchives.net.ua/archives/) (searches fonds, inventories, and digitized files across participating Ukrainian archives), [Duck Inspector](https://inspector.duckarchive.com/) (maps Ukrainian archive call numbers *фонд/опись/дело* to FamilySearch DGS film numbers), [Ukrainian Metric-Book Union Catalog](https://genealogia.com.ua/), [UaRoots](https://uaroots.com.ua/) (volunteer catalog of archive files by settlement; another skill reports that it needs a login), and the [TsDIAK list of files filmed by FamilySearch](https://cdiak.archives.gov.ua/fs.php) (refuses scripts, so open it in a browser).
 - **Central & regional archives:** **TsDIAK** (Kyiv — Right-Bank Ukraine consistories, nobility, Hetmanate revisions f. 51; Archium viewer at `archium.cdiak.archives.gov.ua`), **TsDIAL** (Lviv — Galicia metrics & land cadastres), **TsDAVO** (Kyiv — central 20th-c. fonds, incl. f. 3206 Reichskommissariat Ukraine wartime labor/departure lists), plus digitized oblast archives (e.g., Poltava DAPO, Khmelnytskyi DAKhmO union catalog, Odesa DAOO, Dnipro DADnO, Kharkiv DAKhO — many 1920s–1940s ZAGS books and inventories are also mirrored on **Wikimedia Commons** and **Wikisource**).
 - **Repression & Holodomor:** [Reabilitovani Istoriieiu](https://www.reabit.org.ua/nbr/) (370k+ entries—always trace back to the archival case), Sectoral State Archive of the SBU / [HDA UINP](https://hdauinp.org.ua/en/) (open access under Ukraine's 2015 archival access law—verify current wartime request restrictions), [AVR Liberation Movement Archive](https://avr.org.ua/), [Holodomor Victims Martyrology](https://victimsholodomor.org.ua/) & oblast volumes of the National Book of Memory.
 - **Civil registry (DRATS):** Online request portals (e.g., *Diia*) typically support domestic delivery inside Ukraine only (`hybrid`/`domestic`); verify eligibility and delivery options.
@@ -82,7 +82,7 @@ Modern national borders rarely match where a historical record was created or st
 
 ### Moldova, Bessarabia, MASSR, and Transnistria
 Borders and scripts shifted repeatedly—check both banks of the Dniester (Khotyn/Soroca/Orhei/Bender/Akkerman/Izmail vs. Podolia & Kherson gubernias):
-- **Jurisdiction shifts:** 1812–1873 Bessarabian Oblast (Russian Empire; 1856–1878 southern Cahul/Izmail/Bolgrad under Moldavia/Romania) → 1873–1917 Bessarabian Gubernia → 1918–1940 & 1941–1944 Kingdom of Romania (*județ/plasă/comună*, Romanian Latin forms) → 1924–1940 **MASSR** (left bank inside UkrSSR; switched Cyrillic → Latin 1932–1938 → Cyrillic) → 1940/1944–1991 MSSR & UkrSSR (Khotyn → Chernivtsi Oblast; Akkerman/Izmail → Odesa Oblast) → 1941–1944 *Transnistria* Romanian occupation.
+- **Jurisdiction shifts:** 1812–1873 Bessarabian Oblast (Russian Empire; 1856–1878 southern Cahul/Izmail/Bolgrad under Moldavia/Romania, with Romanian civil registration from December 1865 and the church under the Lower Danube diocese from 1864, so registers of those years may sit outside the Kishinev consistory series) → 1873–1917 Bessarabian Gubernia → 1918–1940 & 1941–1944 Kingdom of Romania (*județ/plasă/comună*, Romanian Latin forms) → 1924–1940 **MASSR** (left bank inside UkrSSR; switched Cyrillic → Latin 1932–1938 → Cyrillic) → 1940/1944–1991 MSSR & UkrSSR (Khotyn → Chernivtsi Oblast; Akkerman/Izmail → Odesa Oblast) → 1941–1944 *Transnistria* Romanian occupation.
 - **Core archives:** National Agency of Archives of Moldova (**ANA**, `arhiva.gov.md`): **Fond 211** (*Registrele parohiilor din Basarabia*, 1811–1923, inventories organized by uyezd—also on FamilySearch *"Moldova, Church Books, 1811–1936"*), **Fond 134** (Revision Lists—FamilySearch *"Moldova, Poll Tax Census, 1796–1917"*), and Chișinău/Bessarabian **Notarial Fonds** (f. 36, f. 1437, f. R-2266, f. R-3014 for wills, property deeds, and inheritance books).
 - **Press & deportations:** [Arcanum Newspapers](https://adt.arcanum.com/ro/discover/) (*Bessarabskie Gubernskie Vedomosti*, *Cuvânt Moldovenesc*, *Sovetskaya Moldaviya*, *Moldova Socialistă*—free in ANA reading room); [Deportari.org](https://deportari.org/) (1949 deportation train lists from ANA f. R-3397—verify archival provenance and watch out for unsourced items). Civil acts via [ASP](https://www.asp.gov.md/).
 
@@ -154,3 +154,18 @@ Borders and scripts shifted repeatedly—check both banks of the Dniester (Khoty
 | **Perm Memorial** | https://pmem.ru/22.html | Perm Krai political repression (rehabilitated only—excludes exiles/special settlers); cites PermGANI f. 641/1 call numbers. |
 | **Novosibirsk Archival Portal** | https://archportal.nso.ru/ | Free repression database from 6 regional Books of Memory. |
 | **Without Statute of Limitations** (*Без срока давности*) | https://victims.rusarchives.ru/ | Wartime occupation civilian crimes/abductions archival database (verify hits on scans). |
+
+---
+
+## 8. More Services and Search Words
+
+| Service | Local scope and records | Access and evidence use |
+|---|---|---|
+| **NIAB (Belarus)** — niab.by | National Historical Archive of Belarus (Minsk & Grodno) | Visit/mail |
+| **VGD / Velikiye Opisi** — forum.vgd.ru / inv.velikie.org | Research community + volunteer-transcribed archive inventories | Free |
+| **TsDIAK (Kyiv) & TsDIAL (Lviv)** — cdiak.archives.gov.ua / tsdial.archives.gov.ua | Right-Bank Ukraine & Habsburg Galicia metric books, cadastres, revisions | Free catalog/scans / Mail |
+| **AGAD (Warsaw)** — agad.gov.pl | Pre-1795 & former eastern-borderland (Galicia/Right-Bank) records | Catalog / Scans / Mail |
+
+**Russian / Ukrainian / Belarusian query pack:** `метрическая книга` / `метрична книга` / `метрычная кніга`, `исповедная ведомость`, `ревизская сказка`, `брачный обыск`, `посемейный список`, `похозяйственная книга`, `клировая ведомость`, `формулярный список`, `запись акта ЗАГС` / `ДРАЦС`, `фонд`, `опись`, `дело`, `лист`, `губерния`, `уезд`, `волость`, `приход`, `спецпоселение`, `раскулачивание`, `реабилитация`.
+
+Calendars differ by region, church and record. Civil registers in the Russian partition of Poland often give Gregorian dates or both dates. Read the header and any double date before you convert. See [Julian and Gregorian dates](common-pitfalls.md#julian-vs-gregorian-calendar).

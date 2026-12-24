@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,13 +27,16 @@ SIGNATURES: list[tuple[bytes, str]] = [
     (b"GIF87a", "gif"),
     (b"GIF89a", "gif"),
     (b"PK\x03\x04", "zip/docx"),
+    (b"PK\x05\x06", "zip/docx"),
     (b"\x1f\x8b", "gzip"),
 ]
 EXT_GROUPS = {
     ".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".pdf": "pdf",
     ".tif": "tiff", ".tiff": "tiff", ".gif": "gif", ".webp": "webp",
+    ".zip": "zip/docx", ".docx": "zip/docx", ".xlsx": "zip/docx",
     ".heic": "heif", ".heif": "heif", ".avif": "heif", ".svg": "svg",
 }
+HTML_START = re.compile(rb"\s*<(?:!doctype\s+html|html|head|body)(?=[\s>])", re.I)
 
 
 def detect_kind(header: bytes) -> str:
@@ -48,7 +52,7 @@ def detect_kind(header: bytes) -> str:
     lead = header.lstrip().lower()
     if lead.startswith(b"<svg") or (lead.startswith(b"<?xml") and b"<svg" in lead[:256]):
         return "svg"
-    if lead.startswith((b"<!doctype html", b"<html", b"<head", b"<body", b"<?xml")):
+    if lead.startswith(b"<?xml") or HTML_START.match(lead):
         return "html/xml"
     return "other"
 
@@ -64,12 +68,15 @@ def inspect_file(path: Path) -> dict:
             h.update(chunk)
             size += len(chunk)
     detected = detect_kind(header)
-    expected = EXT_GROUPS.get(path.suffix.lower())
+    suffix = path.suffix.lower()
+    expected = EXT_GROUPS.get(suffix)
     warning = None
     if size == 0:
         warning = "file is empty (0 bytes)"
     elif expected and detected != expected:
-        warning = f"extension {path.suffix.lower()} expects {expected}, but bytes look like {detected}"
+        warning = f"extension {suffix} expects {expected}, but bytes look like {detected}"
+    elif suffix in {".csv", ".tsv", ".json", ".xml"} and HTML_START.match(header):
+        warning = f"The {suffix} file starts with HTML. Check the export for a login or error page."
     return {
         "file": str(path),
         "size_bytes": size,
@@ -86,14 +93,22 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     records: list[dict] = []
+    first_path: dict[str, str] = {}
     exit_code = 0
     for raw_path in args.files:
         path = raw_path.expanduser()
-        if not path.is_file():
-            print(f"Error: file not found: {path}", file=sys.stderr)
+        try:
+            if not path.is_file():
+                raise FileNotFoundError("file not found")
+            rec = inspect_file(path)
+        except OSError as exc:
+            print(f"Error: {path}: {exc.strerror or exc}", file=sys.stderr)
             exit_code = 2
             continue
-        rec = inspect_file(path)
+        if rec["size_bytes"]:
+            first = first_path.setdefault(rec["sha256"], rec["file"])
+            if first != rec["file"]:
+                rec["duplicate_of"] = first
         records.append(rec)
         if rec["warning"]:
             exit_code = max(exit_code, 1)
@@ -104,6 +119,8 @@ def main(argv: list[str] | None = None) -> int:
         for rec in records:
             line = f"{rec['sha256']}  {rec['size_bytes']}B  [{rec['detected_type']}]  {rec['file']}"
             print(line)
+            if "duplicate_of" in rec:
+                print(f"  Same bytes as {rec['duplicate_of']}")
             if rec["warning"]:
                 print(f"  WARNING: {rec['warning']}", file=sys.stderr)
     return exit_code

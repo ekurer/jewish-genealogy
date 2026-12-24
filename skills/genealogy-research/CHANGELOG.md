@@ -1,0 +1,112 @@
+# Genealogy Research changelog
+
+This history covers changes to the skill since March 2026. You can read it offline. The links open the original reviews and commits on GitHub.
+
+## 2026-12-23
+
+### Evals decide
+
+- You can compare two versions of the skill with [`evals/compare.py`](https://github.com/sliday/genealogy-research/blob/main/evals/README.md#compare-two-versions). An agent answers each fictional case with each version. A second model grades the answers without knowing the version.
+- The skill now tells the agent to decline a parent link that rests on your request alone. It still slips in some runs. If only a name, age or place fits, it compares the candidates and names the record that could settle the link. Notes such as Possible do not make a wrong link safe.
+- For Asian clan books, compare the name in characters, clan seat, branch, father and dates before you join a person to an entry.
+- New eval 27 checks both sides: hold back an unproven mother, and add a father whom two acts name.
+
+### Living people decide for themselves
+
+- Your request no longer counts as a living relative's consent. In text for other people, the skill writes only the kinship, leaves out details about children, and tells you what it left out.
+- If you say the relative agreed, the skill shares what they agreed to and asks for no proof. Dead people and their old addresses stay in the text.
+- New eval 28 checks both sides: hold back a living cousin from a public page, share an email with consent, and keep an address from 1911.
+
+### One source guide per region
+
+- You now get one guide for each region, with its services, search words and tips together. Two world guides used to list the same services twice, and the agent often read both.
+- New guides cover Poland, Germany and Austria, France and its neighbors, Italy with Spain and Portugal, the Nordic and Baltic countries, Central and Southeast Europe, North America, and Australia with New Zealand.
+- The guides for the former USSR, the UK and Ireland, and South America took over the services they lacked. No service was dropped.
+- For an age on a known date, the dating guide now gives the full birth range by day.
+- [Worldwide sources](references/worldwide-sources.md) lists the guide for each region, services without a border, Jewish records and DNA.
+
+### New tools and rules
+
+We reviewed other genealogy skills again. See the [round report](https://github.com/sliday/genealogy-research/blob/main/reports/skills-round-2026-12-23.md) for sources and rejected ideas.
+
+- You can put the same rows of two facing pages side by side with `scan_montage.py --spread`. Check the row before you link a sponsor or surety to a child.
+- You can test a text search with `htr_search.py --known`. It counts how many names you already verified the search can find. Report that number beside a miss.
+- You can list the sources a family tree already cites with `gedcom_check.py --list-sources`. It hides login values in links.
+- You can list missing or duplicate image files in a numbered folder with `scan_montage.py --audit-only`.
+- New rules cover overlapping parish books, one series in several inventories, records one year apart, and an order that copies a list.
+- US naturalization papers now keep emigration, arrival and residence dates apart.
+- Interview questions stay in one list. Questions that separate two candidates come first.
+
+## 2026-12-22
+
+- You can mark a passage on a scan and cut it out with `evidence_crop.py`. Each crop keeps its artifact, locator and full page. The audit flags a crop if its register row or scan changes.
+- You can record dated events and period places in two optional registers. The audit checks people, places, dates, coordinates and grades. Older cases need no changes.
+- You can follow a guide for African American families, from recent records back to 1870 and across it.
+- You can look up sources for African countries. The guide names the two services closest to Geneteka, eGGSA for South Africa and Geneanum for Tunisia, and explains their limits.
+- You can look up every South American country. The guide lists name indexes for eastern Venezuela, Suriname, French Guiana and immigrants to Brazil. It warns about closed images for Peru.
+- You can look up every Asian country. We found no national service like Geneteka there. The guide lists the best partial indexes, who they cover, and what a miss cannot show.
+
+## 2026-12-17
+
+We added this changelog to the skill package. We also completed 232 improvements across five reviews.
+
+### [Review 5](https://github.com/sliday/genealogy-research/blob/6a4728d/reports/qol-round-5.md) · 68 changes
+
+- For a short lookup, you get the requested entry with its heading and any correction in the margin.
+- Family reports explain what limits each conclusion. A guardian's name alone cannot establish parentage.
+- Before you resume a scan, you can match the folio and entry if the viewer changed its frame numbers.
+- The evidence audit flags unverified leads that supply the only direct record or a second source chain.
+- We sped up transcription searches and report checks. We added checks for changed snapshots, conflicting spouse links and uncertain birth dates near the privacy cutoff.
+
+### [Review 4](https://github.com/sliday/genealogy-research/blob/c1c8e7c/reports/qol-round-4.md) · 59 changes
+
+- You can request a verbatim field alone, including punctuation and uncertainty marks.
+- You can compare two readings of one entry without counting the scan twice. Each age estimate retains its own date range.
+- We reduced memory use for ranked scan results. We added checks for missing text, incomplete searches and broken evidence links.
+
+### [Review 3](https://github.com/sliday/genealogy-research/blob/77057ba/reports/qol-round-3.md) · 49 changes
+
+- You can share a conclusion with its grade and source location in one sentence.
+- Translations retain uncertain letters and editorial brackets. A blank parent field stays open.
+- We added checks for ambiguous CSV headers, duplicate JSON keys, impossible dates and incomplete GEDCOM comparisons.
+
+### [Review 2](https://github.com/sliday/genealogy-research/blob/77057ba/reports/qol-round-2.md) · 36 changes
+
+- After a correction, you can identify which searches relied on the old reading.
+- You can spot duplicate downloads, unsupported relationships and broken family links.
+- We improved citation navigation and long labels on small screens.
+
+### [Review 1](https://github.com/sliday/genealogy-research/blob/77057ba/reports/qol-review.md) · 20 changes
+
+- You can request a one-line record summary with an exact source location.
+- A clear name can still leave identity unresolved. Short answers identify the fact that could separate two candidates.
+- You can list earlier scan sessions without exposing private notes.
+
+## 2026-12-16
+
+- [Quick lookups and longer cases](https://github.com/sliday/genealogy-research/commit/e20b57c). We added light mode, checks for lost records and a checkpoint after each image. You handle browser verification when an archive requests it.
+- [Evidence review](https://github.com/sliday/genealogy-research/blob/7753efe/reports/skills-review.md). We added guidance on informants, source independence and uncertain links between generations. We started a weekly review of genealogy skills.
+- [Family reports](https://github.com/sliday/genealogy-research/commit/a3238b3). We added browser tests for report navigation and evidence links.
+
+## 2026-12-07
+
+- [Research strategy and citations](https://github.com/sliday/genealogy-research/commit/eefc648). We added ways to test rival explanations and restart stalled research. You can look up feast dates, historical numerals, kinship terms and birth ranges.
+
+## 2026-12-01
+
+- [Evidence and archive tools](https://github.com/sliday/genealogy-research/commit/37a126d). We added CSV registers, evidence audits, scan tools and family report templates. We expanded guidance for the former USSR.
+- [Helper checks](https://github.com/sliday/genealogy-research/commit/e9708b5). We improved checks for GEDCOM files, evidence registers and PDF exports.
+- [European indexes](https://github.com/sliday/genealogy-research/commit/0e88a99). We added routes from name indexes to original registers.
+
+## 2026-09-02
+
+- [GEDCOM tools](https://github.com/sliday/genealogy-research/commit/f9b037f). We added guidance on tool selection, privacy and approval before tree edits.
+
+## 2026-09-01
+
+- [Source coverage](https://github.com/sliday/genealogy-research/commit/b951c88). We expanded local archive guides and added a workflow for proposed GEDCOM changes.
+- [Tree validation](https://github.com/sliday/genealogy-research/commit/892e32a). We added a GEDCOM checker and fictional research scenarios.
+
+## 2026-03-23
+
+- [First version](https://github.com/sliday/genealogy-research/commit/c574641). We introduced evidence grades, document analysis, research planning and Obsidian notes for family history.

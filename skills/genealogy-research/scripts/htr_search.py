@@ -21,16 +21,21 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
+import heapq
+import io
 import json
 import re
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 SUFFIXES = {".xml", ".json", ".txt"}
-HYPHENS = ("-", "‐", "—", "–", "¬", "=")
+HYPHENS = ("-", "‐", "—", "–", "¬", "=", "\u00ad", "\u2011")
 LATIN_TO_CYRILLIC = str.maketrans({
     "a": "а", "e": "е", "o": "о", "p": "р", "c": "с", "x": "х", "y": "у",
     "k": "к", "m": "м", "t": "т", "h": "н", "b": "в", "i": "и", "u": "и", "n": "п",
@@ -50,6 +55,8 @@ LATIN_ADJ = re.compile(r"(sk|ck)(iego|iej|ich|imi|im|ie|i|a|e|o)$")
 
 def fold_latin(text: str) -> str:
     text = text.casefold()
+    if text.isascii():
+        return re.sub(r"[^a-z]", "", text)
     for old, new in LATIN_EXTRA:
         text = text.replace(old, new)
     decomposed = unicodedata.normalize("NFKD", text)
@@ -88,17 +95,44 @@ def default_edits(pattern: str) -> int:
     return 0 if len(pattern) <= 4 else len(pattern) // 4
 
 
+@lru_cache(maxsize=32)
+def _pattern_masks(pattern: str) -> tuple[dict[str, int], int, int]:
+    # Myers' bit vectors encode the changes between adjacent edit distances.
+    masks: dict[str, int] = {}
+    for i, char in enumerate(pattern):
+        masks[char] = masks.get(char, 0) | (1 << i)
+    top = 1 << (len(pattern) - 1)
+    return masks, top, (top << 1) - 1
+
+
 def substring_distance(pattern: str, text: str) -> int:
     """Minimum Levenshtein distance from pattern to any substring of text."""
     if not pattern:
         return 0
-    prev = [0] * (len(text) + 1)
-    for i, pc in enumerate(pattern, 1):
-        curr = [i] + [0] * len(text)
-        for j, tc in enumerate(text, 1):
-            curr[j] = min(prev[j - 1] + (pc != tc), prev[j] + 1, curr[j - 1] + 1)
-        prev = curr
-    return min(prev)
+    if not text:
+        return len(pattern)
+    masks, top, bits = _pattern_masks(pattern)
+    positive, negative = bits, 0
+    score = best = len(pattern)
+    for char in text:
+        equal = masks.get(char, 0)
+        vertical = equal | negative
+        horizontal = (((equal & positive) + positive) ^ positive) | equal
+        plus = negative | ~(horizontal | positive)
+        minus = positive & horizontal
+        if plus & top:
+            score += 1
+        elif minus & top:
+            score -= 1
+            if score < best:
+                best = score
+                if best == 0:
+                    return 0
+        # A zero low bit makes the text prefix free. Keep the best endpoint.
+        plus <<= 1
+        positive = ((minus << 1) | ~(vertical | plus)) & bits
+        negative = plus & vertical
+    return best
 
 
 def _local(tag: str) -> str:
@@ -110,12 +144,56 @@ class NoDoctypeTreeBuilder(ET.TreeBuilder):
         raise ET.ParseError("XML DOCTYPE/ENTITY declarations are not permitted")
 
 
+def _page_readings(element: ET.Element) -> list[str]:
+    unicode_text = []
+    plain_text = []
+    for child in element:
+        if _local(child.tag) != "TextEquiv":
+            continue
+        for value in child:
+            if not value.text or not value.text.strip():
+                continue
+            if _local(value.tag) == "Unicode":
+                unicode_text.append(value.text)
+            elif _local(value.tag) == "PlainText":
+                plain_text.append(value.text)
+    return unicode_text or plain_text
+
+
+def _page_word_runs(line: ET.Element) -> list[str]:
+    # Keep one reading per word. A gap must not join text on opposite sides.
+    runs = []
+    words = []
+    for word in line:
+        if _local(word.tag) != "Word":
+            continue
+        readings = _page_readings(word)
+        if readings:
+            words.append(readings[0].strip())
+        elif words:
+            runs.append(" ".join(words))
+            words = []
+    if words:
+        runs.append(" ".join(words))
+    return runs
+
+
+def _unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate JSON field. Check the original transcription.")
+    return fields
+
+
 def read_lines(path: Path, json_fields: list[str], text_encoding: str = "utf-8-sig") -> list[list[str]]:
     suffix = path.suffix.lower()
     if suffix == ".txt":
-        return [[line] for line in path.read_text(encoding=text_encoding).splitlines() if line.strip()]
+        text = path.read_text(encoding=text_encoding)
+        if "\x00" in text:
+            raise ValueError("Embedded NUL in text. Check the file encoding and specify --encoding.")
+        return [[line] for line in text.splitlines() if line.strip()]
     if suffix == ".json":
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_fields)
         if isinstance(data, dict):
             if "lines" not in data:
                 raise ValueError("JSON page object must contain a 'lines' array")
@@ -123,25 +201,31 @@ def read_lines(path: Path, json_fields: list[str], text_encoding: str = "utf-8-s
         if not isinstance(data, list):
             raise ValueError("JSON lines must be an array")
         lines: list[list[str]] = []
-        for item in data:
+        fields = list(dict.fromkeys(json_fields))
+        for row, item in enumerate(data, 1):
             if isinstance(item, str):
-                item.encode("utf-8")
                 variants = [item] if item.strip() else []
             elif isinstance(item, dict):
-                if not any(k in item for k in json_fields):
-                    raise ValueError(f"JSON line object missing requested text fields ({json_fields})")
+                if not any(k in item for k in fields):
+                    raise ValueError(f"JSON row {row}: missing requested text fields ({fields})")
                 variants = []
-                for key in dict.fromkeys(json_fields):
+                for key in fields:
                     val = item.get(key)
                     if val is None:
                         continue
                     if not isinstance(val, str):
-                        raise ValueError(f"JSON field {key!r} must be a string")
-                    val.encode("utf-8")
+                        raise ValueError(f"JSON row {row}: field {key!r} must be a string")
                     if val.strip():
                         variants.append(val)
             else:
-                raise ValueError("JSON line entry must be a string or object")
+                raise ValueError(f"JSON row {row}: expected a string or object")
+            for value in variants:
+                if "\x00" in value:
+                    raise ValueError(f"JSON row {row}: embedded NUL in text")
+                try:
+                    value.encode("utf-8")
+                except UnicodeEncodeError:
+                    raise ValueError(f"JSON row {row}: invalid Unicode in text") from None
             if variants:
                 lines.append(variants)
         return lines
@@ -155,15 +239,12 @@ def read_lines(path: Path, json_fields: list[str], text_encoding: str = "utf-8-s
     if len(pages) != 1:
         raise ValueError("XML file must describe exactly one Page")
     lines = []
-    for el in root.iter():
+    for el in pages[0].iter():
         if _local(el.tag) == "TextLine":
-            variants = []
-            for child in el:
-                if _local(child.tag) == "TextEquiv":
-                    for u in child:
-                        if _local(u.tag) == "Unicode" and u.text and u.text.strip():
-                            variants.append(u.text)
-            if not variants:
+            variants = _page_readings(el)
+            if not variants and _local(root.tag) == "PcGts":
+                variants = _page_word_runs(el)
+            elif not variants:
                 words = [s.get("CONTENT", "") for s in el if _local(s.tag) in {"String", "HYP"}]
                 text = " ".join(w for w in words if w)
                 if text.strip():
@@ -173,20 +254,22 @@ def read_lines(path: Path, json_fields: list[str], text_encoding: str = "utf-8-s
     return lines
 
 
-def searchable(lines: list[list[str]], cyrillic: bool) -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = []
-    for variants in lines:
+def _located_lines(lines: list[list[str]], cyrillic: bool) -> Iterator[tuple[str, str, tuple[int, ...]]]:
+    for number, variants in enumerate(lines, 1):
         for raw in variants:
             if raw:
-                out.append((normalize_for_script(raw, cyrillic), raw))
-    for first_line, second_line in zip(lines, lines[1:]):
+                yield normalize_for_script(raw, cyrillic), raw, (number,)
+    for number, (first_line, second_line) in enumerate(zip(lines, lines[1:]), 1):
         for first in first_line:
             if first.rstrip().endswith(HYPHENS):
                 for second in second_line:
                     if second:
                         joined = normalize_for_script(first, cyrillic) + normalize_for_script(second, cyrillic)
-                        out.append((joined, f"{first.strip()} | {second.strip()}"))
-    return out
+                        yield joined, f"{first.strip()} | {second.strip()}", (number, number + 1)
+
+
+def searchable(lines: list[list[str]], cyrillic: bool) -> list[tuple[str, str]]:
+    return [(normalized, raw) for normalized, raw, _ in _located_lines(lines, cyrillic)]
 
 
 @dataclass
@@ -200,6 +283,7 @@ class PageResult:
     page: str
     source_file: str = ""
     terms: dict[str, tuple[int, str]] = field(default_factory=dict)
+    locations: dict[str, tuple[int, ...]] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     @property
     def score(self) -> tuple[int, int]:
@@ -208,55 +292,96 @@ class PageResult:
 
 def parse_terms(values: list[str]) -> list[Term]:
     terms: list[Term] = []
-    labels: set[str] = set()
-    groups: set[tuple[tuple[str, bool], ...]] = set()
+    groups: dict[tuple[str, bool], str] = {}
     for value in values:
-        variants = [v.strip() for v in value.split("|") if v.strip()]
+        variants = [v.strip() for v in value.split("|")]
+        if "" in variants:
+            raise argparse.ArgumentTypeError("Empty spelling variant. Supply a spelling on each side of '|'.")
         patterns_set: set[tuple[str, bool]] = set()
+        short = []
         for v in variants:
             cyr = is_cyrillic_term(v)
-            norm = normalize_for_script(v, cyr)
-            if len(norm) >= 3:
-                patterns_set.add((stem(norm, cyr), cyr))
+            pattern = stem(normalize_for_script(v, cyr), cyr)
+            if len(pattern) >= 3:
+                patterns_set.add((pattern, cyr))
+            else:
+                short.append(v)
+        if short:
+            rejected = ", ".join(map(repr, short))
+            usable = "|".join(v for v in variants if v not in short)
+            suggestion = f" Try --term {usable!r}." if usable else ""
+            raise argparse.ArgumentTypeError(
+                f"Term too short after stemming: {rejected}. Use at least three letters per stem.{suggestion}"
+            )
         patterns = sorted(patterns_set)
-        if not patterns:
-            raise argparse.ArgumentTypeError(f"Term too short after normalization: {value!r}")
-        if variants[0] in labels or tuple(patterns) in groups:
-            raise argparse.ArgumentTypeError(f"Duplicate search term: {value!r}")
-        labels.add(variants[0])
-        groups.add(tuple(patterns))
+        for pattern in patterns:
+            if pattern in groups:
+                raise argparse.ArgumentTypeError(
+                    f"Duplicate search term: {value!r} shares pattern {pattern[0]!r} with {groups[pattern]!r}. "
+                    "Keep spelling variants in one --term."
+                )
+            groups[pattern] = value
         terms.append(Term(variants[0], patterns))
     return terms
+
+
+def _check_edit_limit(terms: list[Term], max_edits: int | None) -> None:
+    if max_edits is None:
+        return
+    if max_edits < 0:
+        raise ValueError("--max-edits must be non-negative")
+    for term in terms:
+        for pattern, _ in term.patterns:
+            if max_edits >= len(pattern):
+                raise ValueError(
+                    f"--max-edits must be below {len(pattern)} for pattern {pattern!r} to avoid matching empty text"
+                )
+
+
+def _best_hit(
+    term: Term, lines: list[list[str]], max_edits: int | None,
+    cache: dict[bool, list[tuple[str, str, tuple[int, ...]]]],
+) -> tuple[int, str, tuple[int, ...]] | None:
+    # Keep the original pattern and line order for ties in both passes.
+    for pattern, cyr in term.patterns:
+        if cyr not in cache:
+            unique = {}
+            for entry in _located_lines(lines, cyr):
+                unique.setdefault(entry[0], entry)
+            cache[cyr] = list(unique.values())
+        for normalized, raw, location in cache[cyr]:
+            if pattern in normalized:
+                return 0, raw, location
+
+    best = None
+    for pattern, cyr in term.patterns:
+        limit = default_edits(pattern) if max_edits is None else max_edits
+        if not limit:
+            continue
+        min_length = len(pattern) - limit
+        for normalized, raw, location in cache[cyr]:
+            if len(normalized) < min_length:
+                continue
+            dist = substring_distance(pattern, normalized)
+            if dist == 1:
+                return dist, raw, location
+            if dist <= limit and (best is None or dist < best[0]):
+                best = (dist, raw, location)
+    return best
 
 
 def search_page(
     page: str, lines: list[list[str]], terms: list[Term], max_edits: int | None
 ) -> PageResult:
+    _check_edit_limit(terms, max_edits)
     result = PageResult(page)
-    cache: dict[bool, list[tuple[str, str]]] = {}
+    cache: dict[bool, list[tuple[str, str, tuple[int, ...]]]] = {}
     for term in terms:
-        best: tuple[int, str] | None = None
-        for pattern, cyr in term.patterns:
-            if cyr not in cache:
-                cache[cyr] = searchable(lines, cyr)
-            limit = default_edits(pattern) if max_edits is None else max_edits
-            for normalized, raw in cache[cyr]:
-                if len(pattern) > len(normalized) + limit:
-                    continue
-                if pattern in normalized:
-                    dist = 0
-                elif limit == 0:
-                    continue
-                else:
-                    dist = substring_distance(pattern, normalized)
-                if dist <= limit and (best is None or dist < best[0]):
-                    best = (dist, raw)
-                if best is not None and best[0] == 0:
-                    break
-            if best is not None and best[0] == 0:
-                break
-        if best is not None:
-            result.terms[term.label] = best
+        hit = _best_hit(term, lines, max_edits, cache)
+        if hit is not None:
+            dist, raw, location = hit
+            result.terms[term.label] = (dist, raw)
+            result.locations[term.label] = location
     return result
 
 
@@ -269,6 +394,8 @@ def collect_files(paths: list[Path], recursive: bool = False) -> tuple[list[Path
             if path.is_dir():
                 iterator = path.rglob("*") if recursive else path.iterdir()
                 cands = [p for p in sorted(iterator) if p.is_file() and p.suffix.lower() in SUFFIXES]
+                if not cands:
+                    errors.append(f"{path}: No supported transcription files (.xml, .json, .txt) found")
             elif path.is_file() and path.suffix.lower() in SUFFIXES:
                 cands = [path]
             else:
@@ -284,62 +411,160 @@ def collect_files(paths: list[Path], recursive: bool = False) -> tuple[list[Path
     return files, errors
 
 
+def read_known(path: Path) -> list[tuple[str, str]]:
+    """Read pages and names that a person has verified on the image."""
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = reader.fieldnames or []
+        if fields.count("file") != 1 or fields.count("term") != 1:
+            raise ValueError("the CSV needs one 'file' column and one 'term' column")
+        rows = []
+        for row in reader:
+            name, term = (row["file"] or "").strip(), (row["term"] or "").strip()
+            if not name or not term:
+                raise ValueError(f"line {reader.line_num}: fill in both file and term")
+            if (name, term) not in rows:
+                rows.append((name, term))
+    if not rows:
+        raise ValueError("the CSV has no rows")
+    return rows
+
+
+def check_known(
+    rows: list[tuple[str, str]], files: list[Path], max_edits: int | None, json_fields: list[str], encoding: str
+) -> dict:
+    """Test how many verified names the same search settings recover."""
+    found: list[dict] = []
+    missed: list[dict] = []
+    unchecked: list[dict] = []
+    seen: set[tuple] = set()
+    for name, value in rows:
+        entry = {"file": name, "term": value}
+        matches = [p for p in files if p.name == name] or [p for p in files if p.stem == name]
+        try:
+            if len(matches) != 1:
+                raise ValueError(f"{len(matches)} input files match this name")
+            terms = parse_terms([value])
+            key = (matches[0].resolve(), tuple(terms[0].patterns))
+            if key in seen:
+                continue
+            seen.add(key)
+            lines = read_lines(matches[0], json_fields, text_encoding=encoding)
+            if not any(fold_latin(raw) or fold_cyrillic(raw) for variants in lines for raw in variants):
+                raise ValueError("no searchable Latin or Cyrillic text on this page")
+            result = search_page(matches[0].stem, lines, terms, max_edits)
+        except (argparse.ArgumentTypeError, ET.ParseError, ValueError, LookupError, OSError) as exc:
+            unchecked.append({**entry, "reason": str(exc)})
+            continue
+        hit = result.terms.get(terms[0].label)
+        if hit is None:
+            missed.append(entry)
+        else:
+            found.append({**entry, "edits": hit[0], "matched_text": hit[1]})
+    return {"known_total": len(found) + len(missed) + len(unchecked), "found_count": len(found), "missed_count": len(missed),
+            "unchecked_count": len(unchecked), "found": found, "missed": missed, "unchecked": unchecked}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("paths", nargs="+", type=Path, help="Files or directories with recognized page text")
-    ap.add_argument("--term", action="append", required=True,
-                    help="Search term; separate variants with '|'. Repeat for multiple co-occurring terms")
+    ap.add_argument("--term", action="append",
+                    help="Use at least three letters per stem. Separate variants with '|'. Repeat for multiple terms.")
+    ap.add_argument("--known", type=Path, metavar="CSV",
+                    help="Test the search on names you verified on the image. Columns: file, term. Use without --term.")
     ap.add_argument("--min-terms", type=int, default=1, help="Minimum distinct terms required per page")
-    ap.add_argument("--max-edits", type=int, help="Override edit tolerance (default: 0 for <=4 chars, else len//4)")
+    ap.add_argument("--max-edits", type=int, help="Set tolerance below each pattern length (default: 0 for <=4 chars, else len//4)")
     ap.add_argument("--json-field", action="append", dest="json_fields",
                     help="JSON line text field(s) to read (default: text)")
     ap.add_argument("-r", "--recursive", action="store_true", help="Recursively scan subdirectories")
     ap.add_argument("--encoding", default="utf-8-sig", help="Encoding for .txt files (default: utf-8-sig; e.g., cp1251)")
     ap.add_argument("--top", type=int, default=50, help="Maximum ranked pages to return (default: 50)")
+    ap.add_argument("--locations", action="store_true", help="Count nonempty transcription lines from 1 for each hit")
     ap.add_argument("--json", action="store_true", help="Emit JSON output")
     args = ap.parse_args(argv)
 
+    if bool(args.term) == bool(args.known):
+        ap.error("Supply --term to search, or --known to test the search.")
     try:
-        terms = parse_terms(args.term)
-    except argparse.ArgumentTypeError as exc:
+        terms = parse_terms(args.term or [])
+        _check_edit_limit(terms, args.max_edits)
+    except (argparse.ArgumentTypeError, ValueError) as exc:
         ap.error(str(exc))
-    if args.min_terms < 1 or args.min_terms > len(terms):
+    if args.term and (args.min_terms < 1 or args.min_terms > len(terms)):
         ap.error("--min-terms must be between 1 and the number of distinct terms")
-    if args.max_edits is not None and args.max_edits < 0:
-        ap.error("--max-edits must be non-negative")
     if args.top < 0:
         ap.error("--top must be non-negative")
+    if any(not field.strip() for field in args.json_fields or ()):
+        ap.error("Supply a nonblank field name for --json-field.")
+    try:
+        io.TextIOWrapper(io.BytesIO(), encoding=args.encoding).close()
+    except (LookupError, ValueError) as exc:
+        ap.error(f"--encoding: {exc}")
 
     files, input_errors = collect_files(args.paths, recursive=args.recursive)
-    if not files and not input_errors:
-        ap.error("No supported transcription files (.xml, .json, .txt) found")
 
-    results: list[PageResult] = []
+    if args.known:
+        try:
+            known = read_known(args.known)
+        except (OSError, ValueError, csv.Error) as exc:
+            print(f"Error: {args.known}: {exc}", file=sys.stderr)
+            return 2
+        report = check_known(known, files, args.max_edits, args.json_fields or ["text"], args.encoding)
+        report["input_errors"] = input_errors
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(f"Known names found: {report['found_count']} of {report['known_total']}")
+            for entry in report["found"]:
+                print(f"  found   {entry['file']}: {entry['term']} -> {entry['matched_text']} ({entry['edits']} edits)")
+            for entry in report["missed"]:
+                print(f"  missed  {entry['file']}: {entry['term']}")
+            for entry in report["unchecked"]:
+                print(f"  unchecked  {entry['file']}: {entry['term']} ({entry['reason']})")
+            for error in input_errors:
+                print(f"  input error  {error}")
+        return 1 if report["unchecked"] or input_errors else 0
+
+    ranked: list[tuple[tuple[int, int], int, PageResult]] = []
+    with_text = matched = 0
     empty: list[str] = []
     failed: list[str] = []
     for path in files:
         try:
             lines = read_lines(path, args.json_fields or ["text"], text_encoding=args.encoding)
-        except (ET.ParseError, ValueError, UnicodeError, OSError) as exc:
+        except (ET.ParseError, ValueError, LookupError, OSError) as exc:
             failed.append(f"{path}: {exc}")
             continue
         if not lines:
             empty.append(str(path))
             continue
+        if not any(fold_latin(raw) or fold_cyrillic(raw) for variants in lines for raw in variants):
+            failed.append(f"{path}: No searchable Latin or Cyrillic letters. Check the original scan.")
+            continue
+        with_text += 1
         res = search_page(path.stem, lines, terms, args.max_edits)
-        res.source_file = str(path)
-        results.append(res)
+        if len(res.terms) < args.min_terms:
+            continue
+        matched += 1
+        if args.top:
+            res.source_file = str(path)
+            # Earlier files win ties, even at the cutoff.
+            entry = (res.score, -matched, res)
+            if len(ranked) < args.top:
+                heapq.heappush(ranked, entry)
+            else:
+                heapq.heappushpop(ranked, entry)
 
-    hits = [r for r in results if len(r.terms) >= args.min_terms]
-    hits.sort(key=lambda r: r.score, reverse=True)
+    hits = [entry[2] for entry in sorted(ranked, reverse=True)]
     summary = {
         "pages_total": len(files),
-        "pages_with_text": len(results),
+        "pages_with_text": with_text,
         "pages_without_text": empty,
         "pages_failed": failed,
         "input_errors": input_errors,
-        "pages_matched": len(hits),
-        "matches_shown": min(args.top, len(hits)),
+        "input_coverage_complete": not (input_errors or failed or empty),
+        "pages_matched": matched,
+        "matches_shown": len(hits),
         "min_terms": args.min_terms,
         "terms": [
             {
@@ -354,25 +579,42 @@ def main(argv: list[str] | None = None) -> int:
         ],
     }
 
+    location_note = (
+        "Count nonempty transcription lines from 1 on each page. "
+        "Check the original scan for source locators."
+    )
     if args.json:
-        summary["matches"] = [
-            {
-                "page": r.page,
-                "source_file": r.source_file,
-                "terms": {k: {"edits": d, "line": raw} for k, (d, raw) in r.terms.items()},
-            }
-            for r in hits[: args.top]
-        ]
+        if args.locations:
+            summary["location_note"] = location_note
+        matches = []
+        for r in hits:
+            details = {}
+            for label, (edits, raw) in r.terms.items():
+                details[label] = {"edits": edits, "line": raw}
+                if args.locations:
+                    details[label]["transcription_lines"] = r.locations[label]
+            matches.append({"page": r.page, "source_file": r.source_file, "terms": details})
+        summary["matches"] = matches
         print(json.dumps(summary, indent=2, ensure_ascii=False))
         return 1 if failed or input_errors else 0
 
-    print(f"Pages: {len(files)}, with text: {len(results)}, matched (>={args.min_terms} terms): {len(hits)}")
+    print(f"Pages: {len(files)}, with text: {with_text}, matched (>={args.min_terms} terms): {matched}")
+    if matched > len(hits):
+        print(f"Matches shown: {len(hits)}, omitted: {matched - len(hits)}. Increase --top to show more.")
     if empty:
         print(f"Pages without text ({len(empty)}): {', '.join(empty[:20])}{' ...' if len(empty) > 20 else ''}")
     for err in input_errors + failed:
         print(f"Read error: {err}")
-    for r in hits[: args.top]:
-        found = "; ".join(f"{k} [edits={d}] {raw!r}" for k, (d, raw) in r.terms.items())
+    if args.locations:
+        print(location_note)
+    for r in hits:
+        entries = []
+        for label, (edits, raw) in r.terms.items():
+            lines_note = ""
+            if args.locations:
+                lines_note = f" [lines={'-'.join(map(str, r.locations[label]))}]"
+            entries.append(f"{label} [edits={edits}]{lines_note} {raw!r}")
+        found = "; ".join(entries)
         print(f"{r.source_file}\t{len(r.terms)}/{len(terms)}\t{found}")
     print("Verify candidate pages on the original scan image. Zero matches never proves absence.")
     return 1 if failed or input_errors else 0

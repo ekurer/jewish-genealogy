@@ -313,6 +313,10 @@ For complex, multi-branch, or auditable investigations, maintain lightweight CSV
 <!-- one line per step: question/edge -> source -> exact check -> dependency -->
 - [ ]
 
+## Known losses and gaps
+<!-- Place / office / denomination | record type and copy | dates | survival | online / index | pages read | source and locator / date checked | next route -->
+-
+
 ## Blocked Routes
 <!-- source, blocker (login / CAPTCHA / paywall / offline), date, user action needed -->
 -
@@ -325,7 +329,7 @@ For complex, multi-branch, or auditable investigations, maintain lightweight CSV
 -
 
 ## Resume Point
-<!-- YYYY-MM-DD (TZ): last completed batch/frame, actual read coverage, exact next step -->
+<!-- Date and time zone | image log and unit | actual coverage | gaps | exact next step -->
 ```
 
 ### `photos/README.md` (Historical Photograph Inventory)
@@ -372,6 +376,12 @@ known_constraints: []
 
 Keep CSV column names and IDs (`P-0001`, `A-0001`, `C-0001`, `R-0001`, `S-0001`) untranslated; separate multiple IDs inside a cell with `;`.
 
+Use one unique header per column. Keep list separators out of individual IDs. Check the direction of each `parent-of` link. Resolve competing grades for the same relationship before export.
+
+Keep imported leads separate from verified records. A `lead-only` entry cannot supply a second independent chain or a direct record. Explain any unresolved conflict in `rationale`. For a Probable link with several source groups, specify the missing evidence. Use `blocked` or `partial` for gaps in access.
+
+Before a repeat import, keep each snapshot with its original key and SHA-256. If a key has two owners, compare the register rows with the original export. Recover missing or changed files from a trusted copy before reuse. Preserve both versions for review.
+
 - **`person-register.csv`**:
   `person_id,preferred_label,living_status,names_as_written,normalized_name_variants,birth_estimate,death_estimate,places,historical_jurisdictions,relatives_as_reported,occupation_or_status,confession_or_community_as_recorded,source_artifact_ids,candidate_status,merge_or_split_rationale,notes`
 - **`artifact-register.csv`**:
@@ -382,3 +392,17 @@ Keep CSV column names and IDs (`P-0001`, `A-0001`, `C-0001`, `R-0001`, `S-0001`)
   `relationship_id,person_a_id,relationship_type,person_b_id,biological_legal_household,claim_ids,supporting_artifact_ids,contradicting_artifact_ids,independence_groups,status,confidence,rationale`
 - **`search-log.csv`**:
   `search_id,timestamp,target_person_ids,research_goal,query,language_locale,source_or_domain,filters,result_status,artifact_ids,blocker,next_step`
+- **`artifact-region.csv`** (optional):
+  `region_id,artifact_id,claim_ids,image_path,locator,box,rotation,label,reading,translation,reader,notes`
+- **`event-register.csv`** (optional):
+  `event_id,person_ids,event_type,date_as_written,calendar,date_sorted,place_id,claim_ids,artifact_ids,status,notes`
+- **`place-register.csv`** (optional):
+  `place_id,name_as_written,period_jurisdiction,modern_name,latitude,longitude,precision,source,notes`
+
+Use the optional registers for a case with many scans, moves or events. Older cases stay valid without them.
+
+- **Regions** (`X-0001`): set `box` to fractions of the upright image, `x0,y0,x1,y1`. Give `image_path` relative to the case folder. `rotation` turns the image counterclockwise before the crop: `0`, `90`, `-90` or `180`. Name the `reader` of each reading.
+- **Events** (`E-0001`): keep `date_as_written`. Put `YYYY`, `YYYY-MM` or `YYYY-MM-DD` in `date_sorted`, in the Gregorian calendar. Note the original `calendar`. Leave `date_sorted` blank for a range or an undated event. Use the same grades as claims.
+- **Places** (`L-0001`): use one row for each period jurisdiction. Give decimal coordinates with a `precision` of building, settlement, parish, district or region, and cite the source. A modern map point cannot locate a vanished farm.
+
+The audit does not check region, event or place IDs in `final-report.md`. Cite artifact and claim IDs there.

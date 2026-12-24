@@ -24,11 +24,37 @@ Record known provenance fields and explicitly mark unknowns rather than guessing
 2. **Originality classes:** `original`, `image-of-original`, `official-extract`, `index`, `transcription`, `derivative` (trees, articles, forums, retellings), `unknown`.
    - On family web pages or user trees, evaluate attached scans separately from the page prose: a scanned certificate from a family archive is `image-of-original`, while the contributor's narrative is `derivative` / oral testimony. If the prose only summarizes the scan, assign both the same `independence_group`.
 3. **Contemporaneity & informant:** Who supplied each fact, when, and how could they know?
+   - Distinguish the clerk, witness, signer and informant. Mark the informant as unknown if the record gives no attribution. Use `indeterminable` for information of unknown origin.
+   - If someone signed on another person's behalf, name both roles. A proxy signature or a mark alone cannot establish literacy. Quote any stated reason separately.
+   - Keep a blank parent field distinct from “father unknown” or an explicit denial. Quote the declaration as written. A blank tells you only that the field contains no entry. Neither establishes absence or identity. Keep surname and patronymic clues in the search notes until you find evidence for a specific parent.
+   - A doctor can attest a death. The same form may give a birthplace without a named informant. Explain the difference in the claim rationale. Do not assign the birthplace to the doctor or a relative by assumption.
    - In family testimony, preserve exact wording on counts and order: *"five children total"* ≠ *"fifth child"*; *"I remember three"* does not establish how many existed or survived; not remembering a relative does not prove early death.
 4. **Directness (per claim):** `direct`, `indirect`, `negative` (only with verified expected appearance and coverage), `lead-only`.
 5. **Legibility:** `clear`, `partial`, `poor`, `unreadable`. Mark illegible passages `[illegible]` and tentative readings `[tentative: ...]` without silently regularizing.
 
+### Keep calculations traceable
+
+Keep the literal field, its locator and any estimate apart. In the existing note or rationale, label the estimate and give its inputs, rule and assumptions.
+
+For example, “Age 30” on 10 May 1900 gives a birth interval from 11 May 1869 through 10 May 1870. This assumes completed years, an accurate age and one calendar. A rounded age weakens both bounds. Use the interval for a search. Do not enter 1870 as an exact birth year in GEDCOM.
+
+Mark inferred map coordinates and relationship labels in the same way. Recalculate dependent estimates after a correction. A calculation adds no source chain.
+
 ## 3. Source Independence (`independence_group`)
+
+For registered cases, run `python3 scripts/evidence_audit.py --case-dir DIR --strict`. Review identical SHA-256 values across groups on a corroborated claim. A page can contain separate entries. Check the entry numbers before you merge groups. Review sources on both sides of a claim and Probable relationships that lack supporting artifacts. Follow linked claims as well as direct citations.
+
+Use distinct IDs for claims and relationships. Review a Proven or Probable relationship if it cites a Disproven claim. Check the role of that claim before you change the grade.
+
+Explain contrary evidence for a Probable conclusion. For a Disproven claim, cite the contrary evidence or explain the rejection. Compare opposing readings of one source before you count the evidence.
+
+Verify leads before you rely on them. Give direct records a traceable origin and a usable locator. Supply all 64 hexadecimal digits of a SHA-256 digest or leave it blank.
+
+Count equivalent Unicode forms of one group name once. Exclude placeholders such as `?`, `unknown` and `n/a` from the count. Trace each source to its origin before you assign a group.
+
+Before adding an artifact, check the existing case for its archive, series, volume, act or page and date. Compare stable IDs, URLs and filenames as clues. Check earlier exclusions and the reasons for them. A new URL or a name match alone cannot identify a document or a person.
+
+For the same entry, link the new view and its locator to the prior decision. Keep distinct versions and their provenance. For a rejected match, state which new detail warrants a second look. Otherwise preserve the exclusion. For weak OCR, inspect the original and adjacent entries before repeating the same query.
 
 Never treat copies, mirrors, indexes, transcriptions, reprints, or derivative trees of one underlying record as independent confirmations.
 
@@ -42,6 +68,7 @@ Assign one `independence_group` token per originating documentary line (case-ins
 - **Multiple readings of one image ≠ independent confirmation.** A second human reader, a second AI model, or OCR + human reading of the same scan can improve transcription accuracy, but remains one documentary chain.
 - **Mixed-origin documents:** A single document can be dependent for one claim and independent for another. For example, a marriage record that copies the groom's birth date from an attached birth certificate is **dependent** for the birth date (same chain as the birth record) but **independent** for the marriage event itself. Explain mixed dependencies in the rationale rather than declaring the whole document independent or discarding it.
 - **Archival clerk / parish / archive overlap:** Sharing the same archive or parish does not automatically make two records dependent; coming from different institutions or forms does not automatically make them independent. Check where the information came from. If origin is unclear, record the uncertainty conservatively instead of claiming independence.
+- **An order that cites a list:** A military order can name its source, such as “list, incoming no. 214”. Match the number, office and date on the list itself. Numbers repeat in separate series. If the order copied the family detail, both share one group. If you cannot read the list, claim neither copying nor independence.
 - **Composite summaries:** If a single artifact combines multiple independent originals (e.g., a biographical encyclopedia entry), split extracted claims or cite the underlying originals separately rather than stuffing multiple groups into one `independence_group` cell.
 
 ## 4. Mapping GPS Conclusion Statuses to Evidence Chains
@@ -59,6 +86,18 @@ Continue using the five canonical GPS statuses from [SKILL.md](../SKILL.md):
 Do **not** invent numeric "truth percentages" (e.g., "87% sure"). Use qualitative confidence (`low`, `moderate`, `high`) only alongside an explicit written rationale, and never raise confidence merely by counting dependent copies.
 
 ## 5. Identity Resolution & Namesake Disambiguation
+
+Keep place and role with the named person at the stated date. A father's residence does not establish a child's birthplace. A spouse in a later census does not establish the other parent of an earlier child. Check the child's own entry.
+
+Quote the recorded nationality under its own label. Leave birthplace and ancestry open without separate evidence. For two places with the same name, retain both with their period districts. Check a parish or district in a dated source before you choose.
+
+Lead a short answer with the difference that matters. Save shared details for the case notes. Distinguish the words you can read from the identity you can establish.
+
+> The two candidates had different fathers, Arun and Ben (your family notes, pp. 2 and 4).
+> Your transcript of marriage act 8 gives “J. Lee” clearly but omits the father. Identity remains Unresolved.
+> Check the father's name on the marriage application to distinguish the two candidates.
+
+Check who supplied that field before you count the application as independent evidence.
 
 Never merge two records on name, approximate age, or village alone. Compare candidates across a multi-attribute matrix:
 
@@ -78,6 +117,8 @@ Never merge two records on name, approximate age, or village alone. Compare cand
 - **Keep competing candidates split** (`P-0001`, `P-0002`, ...) and investigate distinguishing records in parallel rather than prematurely guessing.
 - **Early infant death checks (necronyms):** When two same-name infants appear in the same parish or family, check death registers for the birth year and the following 1–2 years first. A confirmed death before a later event eliminates that candidate (while still requiring positive verification for the surviving candidate). Remember families frequently reused a deceased child's name (*necronym*).
 - **Separate identity from kinship:** Confirming that a record belongs to Person X does not automatically make every relationship mentioned in it Proven; conversely, a direct parent-child statement in a record does not prove the named person is *your* Person X rather than a namesake.
+- **Compare differences.** Count a patronymic and the father's given name as one clue. A trade or address common to both candidates favors neither. Distinguish birthplace from residence even if they coincide. Predict [which result would favor each person](research-strategy-and-citations.md#4-hypothesis-test).
+- **Check ages across records:** birth years implied by two records more than about 10 years apart usually mean two people ([windows and thresholds](dating-estimation-and-kin-terms.md#3-estimating-a-birth-year)).
 - **Record every merge and split rationale** explicitly, including which candidate was ruled out and on which exact distinguishing attribute.
 
 ## 6. Edge-by-Edge Kinship Verification
@@ -91,15 +132,26 @@ Construct family graphs one edge at a time:
 - **Siblings:** Prove shared parent(s) for each sibling individually. Same surname, patronymic, or yard does not prove full siblinghood (half-siblings, cousins, or fostered children often share households).
 - **Multi-generation links (e.g., grandparent–grandchild):** Never infer in one jump. Prove each intervening parent–child edge separately.
 - **Biological vs. legal vs. household:** Preserve the record's exact category (`biological`, `adoptive`, `guardianship`, `step`, `foster`, `household`). Never silently convert a legal or household tie into a biological one.
+  - Record a guardian in that role. Leave both parents unknown unless a source identifies them. Check for an adoption order before you add an adoptive tie.
 - **Computing kinship labels for readers:** Calculate cousin/collateral labels strictly by counting parent–child steps from each person to the Most Recent Common Ancestor (MRCA)—never by age or visual chart alignment. Example: 4 steps from each person to a shared great-great-grandparent = **third cousins** (Russian: *четвероюродные брат/сестра*). For unequal generations, state the explicit chain or removal count.
 - **Reader-facing connected trees:** When a user asks for a connected family tree, separate unlinked research candidates from proven/attributed family members. Documented internal links inside a candidate family do not prove a bridge to the user's family—never fabricate intermediate generations for connectivity.
+
+### Grade the full path
+
+List the required identities and relationship IDs in order. Preserve the type of each link. Name the least certain step and the record that could settle it.
+
+- Use the weakest supported status as a ceiling, from Proven through Probable to Possible. Assess the full argument before assigning a status.
+- Use Unresolved for a missing step, competing identities or a material conflict. Leave the gap visible.
+- A Disproven step rules out that path. Evaluate other paths separately.
+
+For example, Ana → Ben is Proven and Ben → Cara is Possible. Ana’s descent from Cara remains at most Possible. Cara’s documented birth can remain Proven. If two people could be Ben, mark the path Unresolved and seek a record that distinguishes them.
 
 ## 7. DNA Evidence Protocol
 
 Use DNA only when explicitly provided and authorized by the user.
 
 - **Consent & upload prohibition:** Never upload raw DNA files, segment tables, or match lists to third-party platforms without explicit user approval. Respect platform terms of service (e.g., automated scraping of match cabinets like GEDmatch is prohibited by ToS and risks account termination).
-- **Separate observation from inference:** Record the platform, kit/match internal ID, analysis date/version (if shown), total shared cM, longest segment, segment count, and coordinates where available. The observation *"Platform X reports Match M shares Y cM with Kit K"* is distinct from any inferred genealogical path.
+- **Separate observation from inference:** Record the platform, kit/match internal ID, analysis date/version (if shown), total shared cM, longest segment, segment count, and coordinates where available. The observation *"Platform X reports Match M shares Y cM with Kit K"* is distinct from any inferred genealogical path. A shared-cM figure fits several relationships at once; use the [range table](dating-estimation-and-kin-terms.md#5-shared-cm-and-relationship-ranges) to list them all before choosing.
 - **DNA independence groups:**
   - Re-uploading the same raw DNA kit to another site or viewing the same match on two platforms is **one** `independence_group`, not two.
   - Matches with a relative and that relative's descendants sharing the same inherited segment are **dependent** through that segment.
@@ -118,9 +170,26 @@ When sources disagree:
 1. Log the conflict explicitly as a separate claim or note—never average dates or silently pick the "cleaner" value.
 2. Test whether the records actually describe **two different people**.
 3. Compare creation time, informant knowledge, originality, and directness.
-4. Check calendar shifts, age rounding, indexing/OCR errors, and place renamings.
+4. Check calendar shifts, age rounding, indexing/OCR errors, and place renamings. Test whether both values hold at different levels (born in one village and baptized or raised in another; hamlet vs. parish seat; the same place under an earlier and a later jurisdiction). Weigh informant motive: an age shifted for conscription, marriage, or a pension; estate, religion, or ethnicity restated under political pressure or stigma.
 5. Search for an independent third record containing a discriminating attribute.
 6. **When correcting a prior reading:** Preserve both the old and new readings, the exact line/frame locator, and the basis for correction. Re-evaluate every dependent person, relationship, event, and export—ensure the corrected spelling does not re-enter from an old report as a duplicate person, and re-check searches whose queries relied on the misread name or place.
+
+### Compare conflicting accounts in one note
+
+Check that both accounts concern the same person, event, date system and place. Preserve each version beside its source. Use existing notes or a short comparison like this fictional example.
+
+| Birth year as written | Source and locator | Informant and dependency |
+|---|---|---|
+| “1874” | Marriage file, act 6, line 8 | Groom, own account |
+| “1876” | Death register, act 22, line 4 | Son, basis unknown |
+
+Keep the year Unresolved. Seek the birth entry for each year with both parents and the same address. Explain which result would distinguish a namesake from a reporting error.
+
+### Distinguish a source amendment from a revised reading
+
+For a correction on the record, quote the old and new values with both locators. Give the author, date and authority if known. Identify the exact field and any ambiguity about the correction. Retain the original event date apart from the amendment date.
+
+If a clerk corrected the surname in 1912, revisit dependent searches, claims, estimates and proposed exports. Leave unrelated dates intact. The amendment alone supplies neither an independent chain nor grounds to merge two people.
 
 ## 9. Privacy, Living People, and Sensitive Findings
 
@@ -137,11 +206,18 @@ Topics such as adoption, misattributed parentage/DNA surprises, political repres
 3. Do not draw psychological, moral, or biological conclusions beyond the source.
 4. Do not automatically recommend unsolicited contact with newly discovered living relatives.
 
+### Text for other people
+Only the living person can agree to share their details. A request from the user does not replace that.
+- **No consent reported:** write only the kinship, such as "a living niece". Leave out the name, birth date, contacts, home, workplace and all details about children. Leave no blanks for them. Outside the text, tell the user what you left out and that the person must agree first.
+- **The user says the adult agreed:** share exactly what the person agreed to, with that recipient. Ask for no proof.
+- **Children:** a child's agreement does not count. Leave their details out.
+- **Dead people:** give names and old addresses as the records do.
+
 ### Shareable / Redacted Report Pre-Flight Checklist
 Before sharing a report, vault export, or GEDCOM with relatives or third parties:
-1. Replace living and possibly-living people (including **informants and correspondents outside the tree**) with initials or opaque IDs (`P-xxxx`).
-2. Strip current contacts, exact modern addresses, document/passport numbers, and sensitive appendices.
-3. **Full-text leak scan:** Search the entire shareable output—including prose narratives, interview transcripts, `NOTE` fields, source titles, file/attachment names, image captions, and reconstructed GEDCOM `CONC`/`CONT` lines—for known name variants, maiden names, transliterations, and kinship descriptors of redacted individuals.
+1. Replace living and possibly-living people (including **informants and correspondents outside the tree**) with a plain kinship label, initials or opaque IDs (`P-xxxx`). Use initials or an ID for people outside the family. Keep only what an adult agreed to share with that recipient, as [above](#text-for-other-people).
+2. Unless that consent covers them, strip current contacts and exact modern addresses. Strip document/passport numbers, and sensitive appendices.
+3. **Full-text leak scan:** Search the entire shareable output—including prose narratives, interview transcripts, `NOTE` fields, source titles, file/attachment names, image captions, and reconstructed GEDCOM `CONC`/`CONT` lines—for known name variants, maiden names, transliterations, and kinship descriptors that identify redacted individuals, such as "Aunt Maria". A plain label such as "a living aunt" may stay.
 4. Inspect included images and attachments for unredacted names, signatures, or modern metadata.
 5. Neutralize revealing source titles or filenames (e.g., rename `"Interview with Aunt Maria Ivanova 2026"` to `"Family interview (Informant 1, 2026)"`) while preserving the private mapping in the working project.
 6. State plainly in the shared copy that details were redacted for privacy. If updating a previously shared version, compare against the earlier copy and notify the user if a confirmed earlier share contained unredacted data.
