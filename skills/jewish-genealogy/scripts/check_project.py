@@ -61,6 +61,8 @@ def check_people(people, lines, exhibits, problems):
             problems.append(f"{where}: missing name")
         if person.get("line") not in lines:
             problems.append(f"{where}: line {person.get('line')!r} is not in collection.json")
+        if not isinstance(person.get("living", False), bool):
+            problems.append(f"{where}: living must be true or false")
         for document in person.get("documents", []):
             if document not in exhibits:
                 problems.append(f"{where}: document {document} has no exhibit")

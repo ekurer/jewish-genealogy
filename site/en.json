@@ -250,5 +250,6 @@
   "reset": "Reset",
   "viewPhoto": "View full photograph",
   "proven": "Proven",
-  "empty": "No records to show"
+  "empty": "No records to show",
+  "private": "Details are left out for privacy."
 }

@@ -24,6 +24,18 @@
       }
     ]
   },
+  "tal": {
+    "name": "Tal Brook",
+    "line": "brook",
+    "dates": "Born 1958",
+    "family": [
+      {
+        "role": "mother",
+        "person": "noa"
+      }
+    ],
+    "documents": []
+  },
   "ben": {
     "name": "Ben Brook",
     "line": "brook",

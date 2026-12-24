@@ -49,6 +49,10 @@
         "years": {
           "type": "string"
         },
+        "living": {
+          "type": "boolean",
+          "description": "False for a person known to have died. True keeps every detail except the name and family links off the site. Without it, the site looks for a death or an old enough date."
+        },
         "nameLevel": {
           "$ref": "#/$defs/level"
         },

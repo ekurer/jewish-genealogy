@@ -3,6 +3,7 @@ import argparse
 import classic
 import json
 import os
+import privacy
 import re
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ from datetime import date
 from html import escape
 from itertools import combinations
 from maps import places_panel
+from privacy import HIDDEN
 from residences import flag_guide
 from trees import candle, local_tree, pedigree, profile_name_note, relationships
 from pathlib import Path
@@ -27,7 +29,6 @@ def read(path):
 
 
 SHELL = Template((HERE / "page.html").read_text())
-HIDDEN = {"disproven", "unresolved"}
 
 
 def optional(name, default=None):
@@ -37,8 +38,9 @@ def optional(name, default=None):
     return {} if default is None else default
 
 
-def setup(project):
+def setup(project, include_living=False):
     global ROOT, DATA, UI, PEOPLE, MEMORIAL, LINES, PLACES, PROFILES, ROOTS, VISIBLE, FAMILY, CONFIG, PORTRAITS
+    global LIVING, WITHHELD
     ROOT = project.resolve(strict=True)
     DATA = ROOT if (ROOT / "collection.json").is_file() else ROOT / "data/site"
     collection = read(DATA / "collection.json")
@@ -64,6 +66,35 @@ def setup(project):
     PORTRAITS = optional("sample-portraits")
     VISIBLE = set()
     FAMILY = relationships(PEOPLE, collection.get("siblingOrder"))
+    LIVING = set() if include_living else privacy.possibly_living(PEOPLE, FAMILY, MEMORIAL, record_dates())
+    WITHHELD = privacy.linked_records(PEOPLE, LIVING)
+
+
+def record_dates():
+    supplement, dates = optional("supplement"), {}
+    for key in {key for person in PEOPLE.values() for key in person["documents"]}:
+        path = ROOT / "data" / "exhibits" / key / "exhibit.json"
+        record = supplement.get(key) or (read(path) if path.is_file() else {})
+        if record.get("status", "").lower() not in HIDDEN:
+            dates[key] = record.get("record_date", "")
+    return dates
+
+
+def protect_living():
+    """Remove details after the records are chosen, because the choice depends on them."""
+    privacy.redact(PEOPLE, LIVING)
+    for settings in (PROFILES, PORTRAITS, PLACES["journeys"],
+                     *(CONFIG.get(name, {}) for name in ("searchNames", "highlights", "featuredPages"))):
+        for key in LIVING:
+            settings.pop(key, None)
+    for name in ("mergedRecords", "movedRecords"):
+        UI[name] = {old: new for old, new in UI[name].items()
+                    if not {str(value).split("/")[0] for value in (old, new)} & WITHHELD}
+    if LIVING:
+        print(f"May be living, so only the name is shown ({len(LIVING)}): {', '.join(sorted(LIVING))}")
+        print('Set "living": false in people.json for anyone who has died.')
+    if WITHHELD:
+        print(f"Records left out for that reason ({len(WITHHELD)}): {', '.join(sorted(WITHHELD))}")
 
 
 def search_names(key):
@@ -127,7 +158,7 @@ def apply_editorial(out, docs):
                 doc["status"] = ""
             if "connection" in text:
                 doc["connection"] = text["connection"]
-            if "seeAlso" in text:
+            if "seeAlso" in text and text["seeAlso"] not in WITHHELD:
                 if text["seeAlso"] not in docs or not text["seeAlsoLabel"].strip():
                     raise ValueError(f"Invalid companion exhibit for {key}")
                 doc.update(seeAlso=text["seeAlso"], seeAlsoLabel=text["seeAlsoLabel"])
@@ -231,6 +262,10 @@ def load_records(out, media_base=None):
             entry["sources"] = [{"label": urlsplit(u).netloc, "url": u} for u in entry.get("source_urls", [])]
         if entry.get("hidden") or entry["status"].lower() in HIDDEN:
             continue
+        if privacy.names_living(entry, key, PEOPLE, LIVING):
+            WITHHELD.add(key)
+        if key in WITHHELD:
+            continue
         media = []
         for n, filename in enumerate(edits.get("displayImages", entry["images"]), 1):
             if Path(filename).name != filename:
@@ -297,6 +332,8 @@ def page(out, name, title, content, docs):
 def load_residences(docs, stage):
     countries = UI["residenceCountries"]
     for key, entries in optional("residences").items():
+        if key in LIVING:
+            continue
         person = PEOPLE[key]
         reviewed = []
         for entry in entries:
@@ -490,6 +527,8 @@ def person(out, key, p, all_docs, related):
                if variants else "")
     dates = escape(p.get("dates", ""))
     dates = f'<p class="dates" dir="auto">{dates}</p>' if dates else ""
+    if p.get("private"):
+        dates = f'<p class="dates">{t("private")}</p>'
     hebrew = PROFILES.get(key, {}).get("hebrew", "")
     hebrew = f'<p><bdi dir="rtl">{escape(hebrew)}</bdi></p>' if hebrew else ""
     events = PLACES["journeys"].get(key, [])
@@ -654,6 +693,7 @@ def build(stage, media_base=None):
     if media_base and optional("excerpts"):
         raise ValueError("Image excerpts require a self-contained build")
     docs = load_records(stage, media_base)
+    protect_living()
     if notice := CONFIG.get("notice"):
         if notice in docs:
             docs[notice].update(type=UI["types"]["notice"], typeKey="notice")
@@ -684,8 +724,10 @@ def main():
     parser.add_argument("--output", type=Path, help="Dedicated output directory")
     parser.add_argument("--project-media", action="store_true",
                         help="Link to scans inside the project instead of copying them")
+    parser.add_argument("--include-living", action="store_true",
+                        help="Show the details and records of people who may be living")
     args = parser.parse_args()
-    setup(args.project)
+    setup(args.project, args.include_living)
     target = (args.output or ROOT / "build" / "family-site").absolute()
     if target.is_symlink() or ROOT.is_relative_to(target.resolve()):
         parser.error("Choose a separate output directory")

@@ -76,7 +76,8 @@ to the schemas. Check a project with `python3 <skill>/scripts/check_project.py <
    English or Hebrew translation for the user. Send only after the user approves the exact text.
    See [archive letters](references/archive-letters.md).
 9. **Privacy.** For living people, record only names and relationships unless the user asks for
-   more. Keep sensitive material (causes of death, family conflicts, health) out of notes and
+   more. Set `living` in `people.json` when you know it. The site shows only a name for anyone who
+   may be living, and leaves out their records. Keep sensitive material (causes of death, family conflicts, health) out of notes and
    out of the site. Do not commit family data to a public repository.
 10. **Notes.** Put a source link next to each claim. Log each search in `research/search-log.md`:
     date, site or archive, names and spellings, places and years covered, result (found, not
